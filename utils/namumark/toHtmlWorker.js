@@ -91,23 +91,34 @@ const topToHtml = module.exports = async parameter => {
     }]);
 
     const parentAction = async (type, data = {}) => {
+        if(port.thetreeClosed) throw new Error('port closed');
+
         const id = crypto.randomUUID();
         port.postMessage({
             id,
             type,
             ...data
         });
-        return await new Promise(resolve => {
-            parentResponsePromise[id] = resolve;
+        return await new Promise((resolve, reject) => {
+            parentResponsePromise[id] = { resolve, reject };
         });
     }
-    port.onmessage ??= msg => {
-        const id = msg.data.id;
-        if(!id) return;
-        const resolve = parentResponsePromise[id];
-        if(!resolve) return;
-        delete parentResponsePromise[id];
-        resolve(msg.data.result);
+    if(!port.onmessage) {
+        port.onmessage = msg => {
+            const id = msg.data.id;
+            if(!id) return;
+            const pending = parentResponsePromise[id];
+            if(!pending) return;
+            delete parentResponsePromise[id];
+            pending.resolve(msg.data.result);
+        }
+        port.once('close', () => {
+            port.thetreeClosed = true;
+            for(let [id, pending] of Object.entries(parentResponsePromise)) {
+                delete parentResponsePromise[id];
+                pending.reject(new Error('port closed'));
+            }
+        });
     }
 
     const isTop = !!parsed?.result;
