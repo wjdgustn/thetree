@@ -102,7 +102,12 @@ const topToHtml = module.exports = async parameter => {
         });
     }
     port.onmessage ??= msg => {
-        if(msg.data.id) parentResponsePromise[msg.data.id]?.(msg.data.result);
+        const id = msg.data.id;
+        if(!id) return;
+        const resolve = parentResponsePromise[id];
+        if(!resolve) return;
+        delete parentResponsePromise[id];
+        resolve(msg.data.result);
     }
 
     const isTop = !!parsed?.result;
