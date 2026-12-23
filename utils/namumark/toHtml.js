@@ -92,5 +92,7 @@ module.exports = async (...params) => {
                 image: null
             }
         }
+    } finally {
+        channel.port2.close();
     }
 }
