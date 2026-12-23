@@ -218,5 +218,41 @@ module.exports = [
                 });
             }
         }
+    },
+    {
+        timestamp: 1798010298676,
+        code: async () => {
+            const allDocs = await Document.find().lean();
+            const allLatestRevs = await History.find({
+                latest: true
+            }).select('document').lean();
+            const noLatestDocs = [];
+            for(let doc of allDocs) {
+                if(!allLatestRevs.some(rev => rev.document === doc.uuid)) {
+                    const revExists = await History.exists({
+                        document: doc.uuid
+                    });
+                    if(revExists) noLatestDocs.push(doc);
+                }
+            }
+
+            console.log(`noLatestDocs.length: ${noLatestDocs.length}`);
+            if(!noLatestDocs.length) return;
+
+            for(let doc of noLatestDocs) {
+                console.log(`fixing doc ${doc.namespace}:${doc.title} (${doc.uuid})`);
+                const latestRev = await History.findOne({
+                    document: doc.uuid
+                }).sort({ rev: -1 });
+                console.log(`latestRev: ${latestRev.uuid}`);
+                if(latestRev) await History.updateOne({
+                    _id: latestRev._id
+                }, {
+                    latest: true
+                });
+            }
+
+            console.log(`fixed ${noLatestDocs.length} latest revs`);
+        }
     }
 ]
