@@ -118,7 +118,7 @@ module.exports = {
 
         await mongoose.models.History.updateMany({
             document: dbDocument.uuid,
-            uuid: { $ne: rev.uuid }
+            rev: { $lt: rev.rev }
         }, {
             latest: false
         });
