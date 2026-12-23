@@ -102,7 +102,7 @@ const topToHtml = module.exports = async parameter => {
             ...data
         });
         return await new Promise((resolve, reject) => {
-            parentResponsePromise[id] = { resolve, reject };
+            parentResponsePromise[id] = { resolve, reject, port };
         });
     }
     if(!port.onmessage) {
@@ -117,6 +117,7 @@ const topToHtml = module.exports = async parameter => {
         port.once('close', () => {
             port.thetreeClosed = true;
             for(let [id, pending] of Object.entries(parentResponsePromise)) {
+                if(pending.port !== port) continue;
                 delete parentResponsePromise[id];
                 pending.reject(new Error('port closed'));
             }
