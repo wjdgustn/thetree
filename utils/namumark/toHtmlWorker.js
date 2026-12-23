@@ -268,7 +268,8 @@ function time() {
                     data: {
                         document: {
                             $in: revDocs.map(a => a.uuid)
-                        }
+                        },
+                        latest: true
                     },
                     sort: { rev: -1 }
                 });
