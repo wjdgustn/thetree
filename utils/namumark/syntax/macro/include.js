@@ -15,24 +15,28 @@ module.exports = async (params, { toHtml, includeData, revDocCache, Store }, obj
     });
     const isolate = new ivm.Isolate({ memoryLimit: 8 });
     const isolateContext = await isolate.createContext();
-    const final = await toHtml(result, {
-        document: docName,
-        includeData: obj.includeData,
-        includeIndex: ++Store.includeIndex,
-        Store: {
-            ...Store,
-            heading: {
-                list: [],
-                html: ''
-            },
-            footnote: {
-                index: 0,
-                values: [],
-                list: []
-            },
-            isolate,
-            isolateContext
-        }
-    });
-    return final.html;
+    try {
+        const final = await toHtml(result, {
+            document: docName,
+            includeData: obj.includeData,
+            includeIndex: ++Store.includeIndex,
+            Store: {
+                ...Store,
+                heading: {
+                    list: [],
+                    html: ''
+                },
+                footnote: {
+                    index: 0,
+                    values: [],
+                    list: []
+                },
+                isolate,
+                isolateContext
+            }
+        });
+        return final.html;
+    } finally {
+        isolate.dispose();
+    }
 }

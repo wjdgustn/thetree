@@ -51,6 +51,8 @@ const topToHtml = module.exports = async parameter => {
         isolate = new ivm.Isolate({ memoryLimit: 8 });
         isolateContext = await isolate.createContext();
     }
+    // Node.js 24 사용 시 using으로 변경
+    try {
     const Store = options.Store ??= {
         dbDocuments: [],
         revDocCache: [],
@@ -663,8 +665,6 @@ function time() {
                 .slice(0, 200);
         }
 
-        Store.isolate.dispose();
-
         return {
             html: Store.error ? `<h2>${result}</h2>` : result,
             errorMsg: result,
@@ -678,4 +678,7 @@ function time() {
         }
     }
     return result;
+    } finally {
+        isolate?.dispose();
+    }
 }
