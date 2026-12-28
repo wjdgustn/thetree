@@ -671,6 +671,8 @@ app.post('/aclgroup/group_manage',
 });
 
 app.get('/aclgroup/self_remove', async (req, res) => {
+    if(!req.user) return res.error('user_not_created');
+
     const item = await ACLGroupItem.findOne({
         id: req.query.id
     });
