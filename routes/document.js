@@ -688,7 +688,7 @@ app.post('/acl{/*document}', middleware.parseDocumentName, async (req, res) => {
     res.reload();
 });
 
-app.get('/action/acl/delete', middleware.referer('/acl/'), async (req, res) => {
+app.post('/action/acl/delete', async (req, res) => {
     const aclId = req.query.acl;
     if(!aclId) return res.status(400).send('missing_acl_uuid');
 
