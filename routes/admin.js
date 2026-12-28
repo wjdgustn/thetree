@@ -724,7 +724,7 @@ app.post('/admin/developer/skin/add', middleware.permission('developer'), async 
     const checkSkinsDir = await fs.exists('./frontend/skins');
     if(!checkSkinsDir) await fs.mkdir('./frontend/skins');
     try {
-        await execPromise(`git clone "${url}" "${name}"`, {cwd: './frontend/skins'});
+        await execPromise(`git clone "${url.replaceAll('"', '\\"')}" "${name.replaceAll('"', '\\"')}"`, {cwd: './frontend/skins'});
     } catch(e) {
         return res.status(400).send('Invalid repository');
     }
