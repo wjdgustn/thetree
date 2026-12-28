@@ -68,7 +68,7 @@ langDetector.addDetector({
     }
 })
 
-const supportedLocales = fs.readdirSync('./locale').filter(a => a.endsWith('.json')).map(a => a.replace('.json', ''));
+const supportedLngs = fs.readdirSync('./locale').filter(a => a.endsWith('.json')).map(a => a.replace('.json', ''));
 i18next
     .use(i18nBackend)
     .use(langDetector)
@@ -78,7 +78,8 @@ i18next
             lookupCookie: 'thetree.lang',
             cookieExpirationDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365)
         },
-        preload: supportedLocales,
+        preload: supportedLngs,
+        supportedLngs,
         fallbackLng: 'ko',
         ns: ['engine'],
         defaultNS: 'engine',
@@ -612,7 +613,7 @@ if(!debug) {
 app.use('/locale/:namespace/:lang', (req, res, next) => {
     const lang = req.params.lang.toString();
     const namespace = req.params.namespace.toString();
-    if(!supportedLocales.includes(lang)) return next();
+    if(!supportedLngs.includes(lang)) return next();
 
     const resource = i18next.getResource(lang, namespace);
     return res.json(resource ?? {});
