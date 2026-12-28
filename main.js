@@ -105,8 +105,8 @@ Object.defineProperty(global, 'config', {
         const configObject = {
             ...global.publicConfig,
             ...global.serverConfig,
-            ...global.devConfig,
-            ...global.stringConfig
+            ...global.stringConfig,
+            ...global.devConfig
         }
         return {
             ...configObject,
