@@ -1371,7 +1371,7 @@ app.use(async (req, res, next) => {
                 lastActivity: new Date()
             }).then();
     } finally {
-        requestLogData?.save().then();
+        requestLogData?.save().then().catch();
     }
 });
 
