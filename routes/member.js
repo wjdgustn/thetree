@@ -471,8 +471,8 @@ app.post('/member/login',
         .notEmpty(),
     middleware.fieldErrors,
     async (req, res) => {
-    const email = req.body.email.toString();
-    const password = req.body.password.toString();
+    const email = req.body.challenge ? null : req.body.email.toString();
+    const password = req.body.challenge ? null : req.body.password.toString();
 
     if(!req.body.challenge && !await utils.middleValidateCaptcha(req, res, true)) return;
 
@@ -670,7 +670,7 @@ app.post('/member/login/pin',
         return res.redirect('/member/login');
     }
 
-    if(!req.body.challenge && !await utils.middleValidateCaptcha(req, res, true)) return;
+    if(!(user.totpToken && req.body.challenge) && !await utils.middleValidateCaptcha(req, res, true)) return;
 
     if(user.totpToken) {
         if(req.body.challenge) {
