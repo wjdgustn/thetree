@@ -234,11 +234,9 @@ module.exports = {
                             //     }
                             // }
 
-                            let diff = await new Promise(callback => {
-                                Diff.diffChars(baseTextLine, newTextLine, {
-                                    timeout: 500,
-                                    callback
-                                });
+                            await new Promise(setImmediate);
+                            let diff = Diff.diffChars(baseTextLine, newTextLine, {
+                                timeout: 100
                             });
 
                             if(diff) {
