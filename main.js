@@ -765,6 +765,7 @@ const getUserMiddleware = async (req, res, next) => {
             avatar: utils.getGravatar(user.email)
         }
         else {
+            delete req.session.loginUser;
             delete req.session.contributor;
         }
     }
@@ -987,10 +988,11 @@ app.use(async (req, res, next) => {
 
         const makeConfigAndSession = async () => {
             const otherAccounts = await (async () => {
-                const targetArr = (req.session.allLoginUsers || []).filter(a => a !== req.user.uuid);
+                const targetArr = (req.session.allLoginUsers || []).filter(a => a !== req.user?.uuid);
                 const accounts = targetArr.length ? (await User.find({
                     uuid: { $in: targetArr }
                 }).select('-_id uuid name email')) : [];
+                req.session.allLoginUsers = req.session.allLoginUsers.filter(a => a === req.user?.uuid || accounts.some(b => b.uuid === a));
                 return accounts.map(a => ({
                     ...utils.withoutKeys(a, ['email']),
                     gravatar_url: utils.getGravatar(a.email)
