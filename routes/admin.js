@@ -645,8 +645,12 @@ app.post('/admin/config/stringconfig', middleware.permission('config'), async (r
     // updateConfig();
     // return res.status(204).end();
 
+    const key = req.body.key;
+    if(typeof key !== 'string' || key.startsWith('dev') || Object.hasOwn(global.devConfig, key))
+        return res.status(400).send('Invalid key');
+
     const newObj = { ...global.stringConfig };
-    newObj[req.body.key] = req.body.value;
+    newObj[key] = req.body.value;
 
     const filePath = process.env.IS_DOCKER ? `./config/stringConfig.json` : `./stringConfig.json`;
     const oldContent = (await fs.readFile(filePath)).toString();
@@ -667,8 +671,12 @@ app.post('/admin/config/stringconfig', middleware.permission('config'), async (r
 });
 
 app.post('/admin/config/stringconfig/add', middleware.permission('config'), async (req, res) => {
+    const key = req.body.key;
+    if(typeof key !== 'string' || key.startsWith('dev') || Object.hasOwn(global.devConfig, key))
+        return res.status(400).send('Invalid key');
+
     const newObj = { ...global.stringConfig };
-    newObj[req.body.key] = '';
+    newObj[key] = '';
     await fs.writeFile(process.env.IS_DOCKER ? `./config/stringConfig.json` : `./stringConfig.json`, JSON.stringify(newObj, null, 2));
     updateConfig();
     return res.reload();
