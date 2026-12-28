@@ -640,7 +640,7 @@ function time() {
                 console.error('missing implementation:', obj.type);
         }
 
-        if(result.length > config.document_maximum_length ?? MAXIMUM_LENGTH) {
+        if(result.length > (config.document_maximum_length ?? MAXIMUM_LENGTH)) {
             Store.error = await parentAction('t', { key: 'namumark.errors.maximum_length_html' });
             Store.errorCode = 'too_large_document';
             break;
