@@ -471,8 +471,8 @@ app.post('/member/login',
         .notEmpty(),
     middleware.fieldErrors,
     async (req, res) => {
-    const email = req.body.email;
-    const password = req.body.password;
+    const email = req.body.email.toString();
+    const password = req.body.password.toString();
 
     if(!req.body.challenge && !await utils.middleValidateCaptcha(req, res, true)) return;
 
