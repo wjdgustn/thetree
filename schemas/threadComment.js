@@ -95,7 +95,7 @@ newSchema.pre('save', async function() {
 
 newSchema.post('save', async function() {
     const comment = this;
-    delete lastItem[comment.id];
+    delete lastItem[comment.thread];
 
     setTimeout(async () => {
         mongoose.models.Thread.updateOne({
