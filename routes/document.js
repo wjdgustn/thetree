@@ -1178,7 +1178,10 @@ const postEditAndEditRequest = async (req, res) => {
     let editedRev = rev;
     if(req.body.baseuuid !== 'create' && (!rev || rev.uuid !== req.body.baseuuid)) {
         editedRev = await History.findOne({
-            uuid: req.body.baseuuid
+            document: dbDocument.uuid,
+            uuid: req.body.baseuuid,
+            troll: false,
+            hidden: false
         });
         if(!editedRev) return res.status(400).send('invalid_baseuuid');
     }
