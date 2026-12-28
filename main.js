@@ -594,13 +594,25 @@ if(debug) {
 
 SocketIO.on('new_namespace', namespace => {
     namespace.use(async (socket, next) => {
-        socket.request.ip = (process.env.IP_HEADER && socket.handshake.headers[process.env.IP_HEADER])
-            ? socket.handshake.headers[process.env.IP_HEADER].split(',')[0]
-            : socket.handshake.address;
+        try {
+            const req = socket.request;
 
-        await utils.makeACLData(socket.request);
+            const ip = (process.env.IP_HEADER && socket.handshake.headers[process.env.IP_HEADER])
+                ? socket.handshake.headers[process.env.IP_HEADER].split(',')[0]
+                : socket.handshake.address;
+            const slicedIp = ip.slice(7);
+            req.ip = Address4.isValid(slicedIp) ? slicedIp : ip;
 
-        next();
+            if(config.private_mode && req.user?.type !== UserTypes.Account)
+                return next(new Error('login_required'));
+
+            await utils.makeACLData(socket.request);
+
+            next();
+        } catch(e) {
+            console.error(e);
+            return next(new Error('server_error'));
+        }
     });
 });
 
