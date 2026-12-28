@@ -22,7 +22,7 @@ module.exports = {
 
         try {
             const referer = new URL(req.get('Referer'));
-            if(!referer.pathname.startsWith(pathname)) return error();
+            if(![req.get('Host'), new URL(config.base_url).host].includes(referer.host) || !referer.pathname.startsWith(pathname)) return error();
         } catch(e) {
             return error();
         }
