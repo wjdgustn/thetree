@@ -1747,6 +1747,7 @@ app.get('/admin/manage_account', middleware.permission('manage_account'), async 
 });
 
 app.post('/admin/manage_account',
+    middleware.permission('manage_account'),
     body('uuid')
         .isUUID()
         .custom(async (value, { req }) => {
@@ -1782,7 +1783,7 @@ app.post('/admin/manage_account',
             if(existingUser) throw new Error(req.t('routes.admin.errors.email_used_by_another_user', { value: existingUser.name }));
         }),
     middleware.fieldErrors,
-    middleware.permission('manage_account'), async (req, res) => {
+    async (req, res) => {
     const targetUser = req.body.targetUser;
 
     const editedKeys = [];
