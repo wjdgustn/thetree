@@ -11,6 +11,7 @@ const utils = require('./utils');
 const { AllowedLanguages } = require('./utils');
 
 const MAXIMUM_DEPTH = 15;
+const MAXIMUM_NESTING = 100;
 
 let noCheckStartAtFirst = false;
 const fullLineRegex = (regex, { laterRegex } = {}) => {
@@ -69,19 +70,28 @@ const nestedRegex = (openRegex, closeRegex, {
 
             let tokIndex = openMatch[0].length;
             let openCount = 0;
+            let closeMatch;
+            let closeIndex = -1;
+            let prevRegex;
             while(true) {
                 // const openIndex = str.indexOf('[', tokIndex);
                 const sliced = str.slice(tokIndex);
                 const openMatch = sliced.match(openCheckRegex);
                 const openIndex = openMatch ? openMatch.index + tokIndex : -1;
                 // const closeIndex = str.indexOf(']', tokIndex);
-                const closeMatch = sliced.match(openCount > 0 ? closeCheckRegex : closeRegex);
-                const closeIndex = closeMatch ? closeMatch.index + tokIndex : -1;
+                const regex = openCount > 0 ? closeCheckRegex : closeRegex;
+                if(closeIndex < tokIndex || regex !== prevRegex) {
+                    closeMatch = sliced.match(regex);
+                    closeIndex = closeMatch ? closeMatch.index + tokIndex : -1;
+                    prevRegex = regex;
+                }
                 // if(openIndex < 0) break;
                 if(closeIndex < 0) return null;
 
                 if(openIndex >= 0 && openIndex < closeIndex) openCount++;
                 else openCount--;
+
+                if(openCount > MAXIMUM_NESTING) return null;
 
                 if(openCount < 0) {
                     const content = str.slice(0, closeIndex + closeMatch[0].length);
@@ -621,6 +631,7 @@ const categoryWithNewlineRegex = nestedRegex(new RegExp(`\\[\\[(분류|${localCa
 const CategoryWithNewline = createToken({
     name: 'CategoryWithNewline',
     pattern: (text, startOffset) => {
+        if(!text.startsWith('[[', startOffset)) return null;
         const openLineIndex = text.lastIndexOf('\n', startOffset);
         const openLine = text.slice(openLineIndex + 1, text.indexOf('\n', openLineIndex + 1));
         if(openLine.replace(new RegExp(`\\[\\[(분류|${localCategory}):(.*?)]]`), '')) return null;
@@ -661,13 +672,15 @@ const Footnote = createToken({
     start_chars_hint: ['[']
 });
 const MacroRegex = /\[[^\]]+?\([\s\S]*?\)]|\[\S+?]/y;
+const SimpleMacroRegex = /\[\S+?]/y;
 const ParamSplitRegex = /(?<!\\),/;
 const Macro = createToken({
     name: 'Macro',
     // pattern: /\[\S+?]|\[\S+?\([\s\S]*?\)]/,
     pattern: (text, startOffset) => {
+        const regex = text.includes(')]', startOffset) ? MacroRegex : SimpleMacroRegex;
         MacroRegex.lastIndex = startOffset;
-        const execResult = MacroRegex.exec(text);
+        const execResult = regex.exec(text);
         if(execResult != null) {
             const content = execResult[0].slice(1, -1);
 
