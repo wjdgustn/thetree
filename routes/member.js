@@ -1863,7 +1863,7 @@ app.get('/member/recover_password', middleware.checkCaptcha(true), (req, res) =>
 app.post('/member/recover_password', middleware.captcha(true), async (req, res) => {
     if(!config.use_email_verification) return res.error(req.t('routes.member.errors.email_verification_disabled'));
 
-    const email = req.body.email;
+    const email = req.body.email.toString();
     if(!email) return res.status(400).send(req.t('routes.member.errors.email_required'));
 
     res.renderSkin('recover_password', {
