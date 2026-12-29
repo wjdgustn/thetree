@@ -679,7 +679,7 @@ const Macro = createToken({
     // pattern: /\[\S+?]|\[\S+?\([\s\S]*?\)]/,
     pattern: (text, startOffset) => {
         const regex = text.includes(')]', startOffset) ? MacroRegex : SimpleMacroRegex;
-        MacroRegex.lastIndex = startOffset;
+        regex.lastIndex = startOffset;
         const execResult = regex.exec(text);
         if(execResult != null) {
             const content = execResult[0].slice(1, -1);
