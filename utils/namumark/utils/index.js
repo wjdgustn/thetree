@@ -251,7 +251,8 @@ module.exports = {
                             'tbody',
                             'tr',
                             'td',
-                            'a'
+                            'a',
+                            'span'
                         ].includes(node.name))
                             list.remove(item);
                         else if(item.prev?.data.type !== 'Combinator' && ![
