@@ -130,14 +130,28 @@ module.exports = async (obj, link, {
     let imgAttrib = ``;
     let imgStyle = ``;
 
+    const isCenter = ['center', 'middle'].includes(options.align);
+
     if(options.width) {
-        imgSpanStyle += `width:${options.width}${widthUnit};`;
-        imgWrapperStyle += `width: 100%;`;
+        const widthStyle = `width:${options.width}${widthUnit};`;
+        if(isCenter) {
+            imgWrapperStyle += widthStyle;
+        }
+        else {
+            imgSpanStyle += widthStyle;
+            imgWrapperStyle += `width: 100%;`;
+        }
         imgAttrib += ` width="100%"`;
     }
     if(options.height) {
-        imgSpanStyle += `height:${options.height}${heightUnit};`;
-        imgWrapperStyle += `height: 100%;`;
+        const heightStyle = `height:${options.height}${heightUnit};`;
+        if(isCenter) {
+            imgWrapperStyle += heightStyle;
+        }
+        else {
+            imgSpanStyle += heightStyle;
+            imgWrapperStyle += `height: 100%;`;
+        }
         imgAttrib += ` height="100%"`;
     }
 
