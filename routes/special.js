@@ -7,7 +7,6 @@ const crypto = require('crypto');
 const { PutObjectCommand } = require('@aws-sdk/client-s3');
 const sharp = require('sharp');
 const { JSDOM } = require('jsdom');
-const createDOMPurify = require('dompurify');
 const ffmpeg = require('fluent-ffmpeg');
 const stream = require('stream');
 
@@ -467,29 +466,29 @@ app.post('/Upload', (req, res, next) => {
             let metadata;
             try {
                 metadata = await sharp(buffer).metadata();
-                if(!metadata) return res.status(400).send(req.t('routes.special.errors.invalid_file_type'));
-                fileWidth = metadata.width;
-                fileHeight = metadata.height;
             } catch(e) {}
+            if(!metadata) return res.status(400).send(req.t('routes.special.errors.invalid_file_type'));
+            fileWidth = metadata.width;
+            fileHeight = metadata.height;
 
             if(metadata.format === 'svg') {
-                const svgCode = buffer.toString();
-                const window = new JSDOM('').window;
-                const DOMPurify = createDOMPurify(window);
-                DOMPurify.addHook('afterSanitizeAttributes', node => {
-                    const href = node.getAttribute('xlink:href') || node.getAttribute('href');
-                    if(href && !href.startsWith('#')) {
-                        node.removeAttribute('xlink:href');
-                        node.removeAttribute('href');
+                try {
+                    const { document } = new JSDOM(buffer.toString(), { contentType: 'image/svg+xml' }).window;
+                    for(const el of document.querySelectorAll('*')) {
+                        if(el.namespaceURI !== 'http://www.w3.org/2000/svg'
+                            || el.localName === 'script'
+                            || el.getAttribute('attributeName')?.includes('href')) {
+                            el.remove();
+                            continue;
+                        }
+                        for(const attr of [...el.attributes])
+                            if(attr.name.startsWith('on') || (attr.localName === 'href' && !attr.value.startsWith('#')))
+                                el.removeAttribute(attr.name);
                     }
-                });
-                const clean = DOMPurify.sanitize(svgCode, {
-                    USE_PROFILES: {
-                        svg: true
-                    },
-                    ADD_TAGS: ['use']
-                });
-                buffer = Buffer.from(clean);
+                    buffer = Buffer.from(document.documentElement.outerHTML);
+                } catch(e) {
+                    return res.status(400).send(req.t('routes.special.errors.invalid_file_type'));
+                }
             }
         }
         else {
