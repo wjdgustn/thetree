@@ -265,8 +265,9 @@ const postACLGroupValidate = [
             req.modifiedBody.group = group;
         }),
     body('mode')
-        .customSanitizer(value => value ?? 'ip'),
-        // .isIn(['ip', 'username']),
+        .customSanitizer(value => value ?? 'ip')
+        .isString()
+        .isIn(['ip', 'username']),
     body('ip')
         .if(body('mode').equals('ip'))
         .notEmpty()
