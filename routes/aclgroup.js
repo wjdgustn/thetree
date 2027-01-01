@@ -218,6 +218,7 @@ ${req.t('acl.deny_string.reason')}: {note}
 
 app.post('/aclgroup/group_remove',
     body('uuid')
+        .isString()
         .isUUID(),
     middleware.fieldErrors,
     async (req, res) => {
