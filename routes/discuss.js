@@ -243,7 +243,8 @@ app.post('/discuss{/*document}', middleware.parseDocumentName,
         .isLength({
             max: 255
         })
-        .withMessage('routes.discuss.errors.max_topic_length'),
+        .withMessage('routes.discuss.errors.max_topic_length')
+        .isString(),
     body('text')
         .notEmpty({
             ignore_whitespace: true
@@ -252,7 +253,8 @@ app.post('/discuss{/*document}', middleware.parseDocumentName,
         .isLength({
             max: 65536
         })
-        .withMessage('routes.discuss.errors.max_text_length'),
+        .withMessage('routes.discuss.errors.max_text_length')
+        .isString(),
     middleware.fieldErrors,
     middleware.captcha(false, true),
     async (req, res) => {
