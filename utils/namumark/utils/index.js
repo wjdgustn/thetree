@@ -12,6 +12,13 @@ const traverse = require('@babel/traverse').default;
 
 const allowedNames = require('./allowedNames.json');
 
+const allowedFunctions = [
+    'rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color', 'color-mix', 'light-dark',
+    'calc', 'min', 'max', 'clamp', 'var', 'env',
+    'linear-gradient', 'radial-gradient', 'conic-gradient',
+    'repeating-linear-gradient', 'repeating-radial-gradient', 'repeating-conic-gradient'
+];
+
 const baseSanitizeHtmlOptions = {
     allowedTags: [
         ...sanitizeHtml.defaults.allowedTags.filter(a => ![
@@ -287,7 +294,10 @@ module.exports = {
                     case 'Dimension':
                     case 'Nth':
                     case 'AnPlusB':
+                        break;
                     case 'Function':
+                        if(!allowedFunctions.includes(node.name.toLowerCase()))
+                            list.remove(item);
                         break;
                     default:
                         list?.remove(item);
