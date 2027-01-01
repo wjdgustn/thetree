@@ -353,9 +353,9 @@ module.exports = class ACL {
         if(rule.conditionType === ACLConditionTypes.Perm) {
             if(rule.conditionContent === 'any') return { result: true };
 
-            if(data.user && rule.document && rule.conditionContent === 'document_contributor') {
+            if(data.user && this.document && rule.conditionContent === 'document_contributor') {
                 const contribution = await models.History.exists({
-                    document: rule.document,
+                    document: this.document,
                     user: data.user.uuid
                 });
                 if(contribution) return { result: true };
