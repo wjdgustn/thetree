@@ -12,7 +12,6 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
 
     let tableWrapStyle = ';';
     let tableStyle = ';';
-    let tableDarkStyle = ';';
 
     let tableClass = '';
 
@@ -30,7 +29,6 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
 
         const trClassList = [];
         let trStyle = ';';
-        let trDarkStyle = ';';
         let hasRowClass = false;
 
         let isTableHead = false;
@@ -55,7 +53,6 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
 
             const tdClassList = [];
             let tdStyle = ';';
-            let tdDarkStyle = ';';
             let tdClass = '';
             let align;
             let rowspan;
@@ -130,20 +127,17 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
                     else if(name === 'color') {
                         if(tableStyle.includes(';color:')) break;
 
-                        tableStyle += `color:${light};`;
-                        if(dark) tableDarkStyle += `color:${dark};`;
+                        tableStyle += `color:light-dark(${light},${dark || light});`;
                     }
                     else if(name === 'bgcolor') {
                         if(tableStyle.includes(';background-color:')) break;
 
-                        tableStyle += `background-color:${light};`;
-                        if(dark) tableDarkStyle += `background-color:${dark};`;
+                        tableStyle += `background-color:light-dark(${light},${dark || light});`;
                     }
                     else if(name === 'bordercolor') {
                         if(tableStyle.includes(';border:')) break;
 
-                        tableStyle += `border:2px solid ${light};`;
-                        if(dark) tableDarkStyle += `border:2px solid ${dark};`;
+                        tableStyle += `border:2px solid light-dark(${light},${dark || light});`;
                     }
                     else if(name === 'width') {
                         if(tableWrapStyle.includes(';width:')) break;
@@ -216,8 +210,7 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
                 else if(name === 'bgcolor') {
                     if(tdStyle.includes(';background-color:')) break;
 
-                    tdStyle += `background-color:${light};`;
-                    if(dark) tdDarkStyle += `background-color:${dark};`;
+                    tdStyle += `background-color:light-dark(${light},${dark || light});`;
                 }
                 else if(name === 'colbgcolor') {
                     if(colBgColorAssigned) break;
@@ -230,14 +223,12 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
                 else if(name === 'rowbgcolor') {
                     if(trStyle.includes(';background-color:')) break;
 
-                    trStyle += `background-color:${light};`;
-                    if(dark) trDarkStyle += `background-color:${dark};`;
+                    trStyle += `background-color:light-dark(${light},${dark || light});`;
                 }
                 else if(name === 'color') {
                     if(tdStyle.includes(';color:')) break;
 
-                    tdStyle += `color:${light};`;
-                    if(dark) tdDarkStyle += `color:${dark};`;
+                    tdStyle += `color:light-dark(${light},${dark || light});`;
                 }
                 else if(name === 'colcolor') {
                     if(colColorAssigned) break;
@@ -250,8 +241,7 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
                 else if(name === 'rowcolor') {
                     if(trStyle.includes(';color:')) break;
 
-                    trStyle += `color:${light};`;
-                    if(dark) trDarkStyle += `color:${dark};`;
+                    trStyle += `color:light-dark(${light},${dark || light});`;
                 }
                 else if(tagStr === 'keepall') {
                     if(tdClassList.includes('wiki-table-keepall')) break;
@@ -292,8 +282,7 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
 
                     if(!utils.validateColor(light)) break;
 
-                    tdStyle += `background-color:${light};`;
-                    if(dark && utils.validateColor(dark)) tdDarkStyle += `background-color:${dark};`;
+                    tdStyle += `background-color:light-dark(${light},${dark && utils.validateColor(dark) ? dark : light});`;
                 }
                 else break;
 
@@ -335,25 +324,20 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
             if(align) tdStyle += `text-align:${align};`;
 
             if(!tdStyle.includes(';background-color:') && colBgColors[visualRowIndex])
-                tdStyle += `background-color:${colBgColors[visualRowIndex]};`;
-            if(!tdDarkStyle.includes(';background-color:') && colDarkBgColors[visualRowIndex])
-                tdDarkStyle += `background-color:${colDarkBgColors[visualRowIndex]};`;
+                tdStyle += `background-color:light-dark(${colBgColors[visualRowIndex]},${colDarkBgColors[visualRowIndex] || colBgColors[visualRowIndex]});`;
 
             if(!tdStyle.includes(';color:') && colColors[visualRowIndex])
-                tdStyle += `color:${colColors[visualRowIndex]};`;
-            if(!tdDarkStyle.includes(';color:') && colDarkColors[visualRowIndex])
-                tdDarkStyle += `color:${colDarkColors[visualRowIndex]};`;
+                tdStyle += `color:light-dark(${colColors[visualRowIndex]},${colDarkColors[visualRowIndex] || colColors[visualRowIndex]});`;
 
             if(!tdClassList.includes('wiki-table-keepall') && colKeepAll[visualRowIndex])
                 tdClassList.push('wiki-table-keepall');
 
             tdStyle = tdStyle.slice(1);
-            tdDarkStyle = tdDarkStyle.slice(1);
 
             tdClassList.push(...classGenerator(tdClass, true));
 
             const cellTag = isTableHead ? 'th' : 'td';
-            htmlValues.push(`<${cellTag}${tdStyle ? ` style="${tdStyle}"` : ''}${tdDarkStyle ? ` data-dark-style="${tdDarkStyle}"` : ''}${colspan > 1 ? ` colspan="${colspan}"` : ''}${rowspan ? ` rowspan="${rowspan}"` : ''}${tdClassList.length ? ` class="${tdClassList.join(' ')}"` : ''}>${await toHtml(value)}</${cellTag}>`.trim());
+            htmlValues.push(`<${cellTag}${tdStyle ? ` style="${tdStyle}"` : ''}${colspan > 1 ? ` colspan="${colspan}"` : ''}${rowspan ? ` rowspan="${rowspan}"` : ''}${tdClassList.length ? ` class="${tdClassList.join(' ')}"` : ''}>${await toHtml(value)}</${cellTag}>`.trim());
 
             for(let i = 0; i < colspan; i++) {
                 aliveRowSpans[visualRowIndex + i] = rowspan ?? 0;
@@ -364,8 +348,7 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
         }
 
         trStyle = trStyle.slice(1);
-        trDarkStyle = trDarkStyle.slice(1);
-        (isTableHead ? headRows : bodyRows).push(`<tr${trStyle ? ` style="${trStyle}"` : ''}${trDarkStyle ? ` data-dark-style="${trDarkStyle}"` : ''}${trClassList.length ? ` class="${trClassList.join(' ')}"` : ''}>${htmlValues.join('')}</tr>`);
+        (isTableHead ? headRows : bodyRows).push(`<tr${trStyle ? ` style="${trStyle}"` : ''}${trClassList.length ? ` class="${trClassList.join(' ')}"` : ''}>${htmlValues.join('')}</tr>`);
 
         prevColspan = 1;
     }
@@ -377,7 +360,6 @@ module.exports = async (obj, { toHtml, classGenerator, Store }) => {
 
     tableWrapStyle = tableWrapStyle.slice(1);
     tableStyle = tableStyle.slice(1);
-    tableDarkStyle = tableDarkStyle.slice(1);
 
-    return `<div class="${tableWrapperClassList.join(' ')}"${tableWrapStyle ? ` style="${tableWrapStyle}"` : ''}><table class="${tableClass}"${tableStyle ? ` style="${tableStyle}"` : ''}${tableDarkStyle ? ` data-dark-style="${tableDarkStyle}"` : ''}>${obj.caption ? `<caption>${await toHtml(obj.caption)}</caption>` : ''}${headRows.length ? `<thead>${headRows.join('')}</thead>` : ''}${bodyRows.length ? `<tbody>${bodyRows.join('')}</tbody>` : ''}</table></div>`;
+    return `<div class="${tableWrapperClassList.join(' ')}"${tableWrapStyle ? ` style="${tableWrapStyle}"` : ''}><table class="${tableClass}"${tableStyle ? ` style="${tableStyle}"` : ''}>${obj.caption ? `<caption>${await toHtml(obj.caption)}</caption>` : ''}${headRows.length ? `<thead>${headRows.join('')}</thead>` : ''}${bodyRows.length ? `<tbody>${bodyRows.join('')}</tbody>` : ''}</table></div>`;
 }

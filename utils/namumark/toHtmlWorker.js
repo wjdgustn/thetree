@@ -83,6 +83,7 @@ const topToHtml = module.exports = async parameter => {
         },
         isolate,
         isolateContext,
+        darkStyles: {},
         ...(options.StorePatch ?? {})
     }
 
@@ -375,6 +376,14 @@ function time() {
         return arr.join(' ');
     }
 
+    const addDarkStyle = css => {
+        const className = '_' + crypto.createHash('sha256').update(JSON.stringify({
+            css
+        })).digest('hex').slice(0, 32);
+        Store.darkStyles[className] = css;
+        return className;
+    }
+
     let result = '';
     for(let obj of doc) {
         if(Store.error) break;
@@ -465,7 +474,7 @@ function time() {
                 className = classGenerator(className);
 
                 style = utils.cssFilter(style);
-                darkStyle = utils.cssFilter(darkStyle);
+                darkStyle = utils.cssFilter(darkStyle, { allImportant: true });
 
                 if(!['div', 'a', 'span'].includes(tag)) tag = 'div';
 
@@ -495,7 +504,9 @@ function time() {
                     onclick = validOnclickList.join(';');
                 }
 
-                result += `<${tag}${className ? ` class="${className}"` : ''}${lang ? ` lang="${utils.escapeHtml(lang)}"` : ''}${onclick ? ` data-onclick="${utils.escapeHtml(onclick)}"` : ''}${style ? ` style="${utils.escapeHtml(style)}"` : ''}${darkStyle ? ` data-dark-style="${utils.escapeHtml(darkStyle)}"` : ''}${(tag === 'a' && onclick) ? ' href="#"' : ''}>${await toHtml(obj.content)}</${tag}>`;
+                if(darkStyle) className += ` ${addDarkStyle(darkStyle)}`;
+
+                result += `<${tag}${className ? ` class="${className.trim()}"` : ''}${lang ? ` lang="${utils.escapeHtml(lang)}"` : ''}${onclick ? ` data-onclick="${utils.escapeHtml(onclick)}"` : ''}${style ? ` style="${utils.escapeHtml(style)}"` : ''}${(tag === 'a' && onclick) ? ' href="#"' : ''}>${await toHtml(obj.content)}</${tag}>`;
                 break;
             case 'syntaxSyntax':
                 result += `<pre><code>${highlight(obj.content, { language: obj.lang }).value}</code></pre>`;
@@ -568,7 +579,7 @@ function time() {
                 result += `<span class="wiki-size-${obj.isSizeUp ? 'up' : 'down'}-${obj.size}">${await toHtml(obj.content)}</span>`;
                 break;
             case 'colorText':
-                result += `<span${obj.color ? ` style="color:${obj.color}"` : ''}${obj.darkColor ? ` data-dark-style="color:${obj.darkColor}"` : ''}>${await toHtml(obj.content)}</span>`;
+                result += `<span${obj.color ? ` style="color:light-dark(${obj.color},${obj.darkColor || obj.color})"` : ''}>${await toHtml(obj.content)}</span>`;
                 break;
             case 'literal': {
                 const hasNewline = obj.text.includes('\n');
@@ -644,6 +655,20 @@ function time() {
             Store.error = await parentAction('t', { key: 'namumark.errors.maximum_length_html' });
             Store.errorCode = 'too_large_document';
             break;
+        }
+    }
+
+    if(isTop && !includeData && Object.keys(Store.darkStyles).length) {
+        let darkStyleHtml = '<style>';
+        for(let [className, css] of Object.entries(Store.darkStyles)) {
+            darkStyleHtml += utils.escapeCss(`.theseed-dark-mode .${className}{${css}}`);
+        }
+        darkStyleHtml += '</style>';
+        result += darkStyleHtml;
+
+        if(result.length > (config.document_maximum_length ?? MAXIMUM_LENGTH)) {
+            Store.error = await parentAction('t', { key: 'namumark.errors.maximum_length_html' });
+            Store.errorCode = 'too_large_document';
         }
     }
 

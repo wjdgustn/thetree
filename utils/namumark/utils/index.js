@@ -209,11 +209,11 @@ module.exports = {
         throwOnError: false,
         displayMode
     }),
-    cssFilter(css) {
+    cssFilter(css, { allImportant = false } = {}) {
         if(!css) return css;
-        return this.fullCssFilter(`:root{${css}}`, { skipWrap: true }).slice(6, -1);
+        return this.fullCssFilter(`:root{${css}}`, { skipWrap: true, allImportant }).slice(6, -1);
     },
-    fullCssFilter(css, { skipWrap = false, classGenerator }) {
+    fullCssFilter(css, { skipWrap = false, classGenerator, allImportant = false } = {}) {
         if(!css) return css;
 
         // let hasError = false;
@@ -239,6 +239,7 @@ module.exports = {
                                 node.removed = true;
                             }
                         }
+                        if(allImportant) node.important = true;
                         break;
                     }
                     case 'ClassSelector': {
