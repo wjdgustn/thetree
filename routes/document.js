@@ -541,7 +541,7 @@ app.post('/acl{/*document}', middleware.parseDocumentName, async (req, res) => {
     const conditionType = ACLConditionTypes[req.body.conditionType];
     const actionType = ACLActionTypes[req.body.actionType];
 
-    if(aclType == null || conditionType == null || actionType == null)
+    if((aclType == null || aclType <= ACLTypes.None) || conditionType == null || actionType == null)
         return res.status(400).send('invalid_type');
 
     if(aclType === ACLTypes.ACL && !req.permissions.includes('nsacl')) return res.status(403).send(req.t('routes.document.errors.acl_nsacl_permission_required'));
