@@ -657,6 +657,13 @@ app.use('/plugins/:pluginName', (req, res, next) => {
 
 app.use(cookieParser());
 
+app.use((req, res, next) => {
+    for(let key of Object.keys(req.cookies))
+        if(typeof req.cookies[key] !== 'string')
+            delete req.cookies[key];
+    next();
+});
+
 app.use(i18nMiddleware.handle(i18next));
 SocketIO.engine.use(onlyForHandshake(i18nMiddleware.handle(i18next)));
 
