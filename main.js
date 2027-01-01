@@ -842,7 +842,7 @@ app.use(async (req, res, next) => {
 
             if(!req.session.ipUser
                 && req.method === 'POST'
-                && !['/member/', '/preview/'].some(a => req.url.startsWith(a))) {
+                && !['/member/', '/preview/'].some(a => req.path.startsWith(a))) {
                 const newUser = new User({
                     ip: req.ip,
                     type: UserTypes.IP
