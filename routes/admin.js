@@ -131,7 +131,7 @@ app.get('/admin/developer', middleware.permission('developer'), async (req, res)
     });
 });
 
-app.post('/admin/developer/eval', middleware.permission('developer'), async (req, res) => {
+app.post('/admin/developer/eval', middleware.permission('developer'), middleware.internal, async (req, res) => {
     if(process.env.DISABLE_EVAL === 'true') return res.status(403).send('disable_eval');
 
     const Models = mongoose.models;
