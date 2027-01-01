@@ -869,9 +869,11 @@ app.get('/member/login/oauth2/:provider/callback',
         return res.error(req.t('routes.member.errors.oauth2_userinfo_failed'));
     }
 
+    const sub = utils.getObjectValueFallback(userData, [...[provider.sub_key].flat(), 'sub']);
+    if(!sub) return res.error(req.t('routes.member.errors.oauth2_userinfo_failed'));
     let map = await OAuth2Map.findOne({
         provider: req.params.provider,
-        sub: utils.getObjectValueFallback(userData, [...[provider.sub_key].flat(), 'sub'])
+        sub
     });
 
     if(req.user?.type === UserTypes.Account) {
