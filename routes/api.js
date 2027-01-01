@@ -46,7 +46,8 @@ app.all('/api/*route', async (req, res, next) => {
         status
     });
 
-    const [type, apiToken] = (req.get('Authorization') || '').split(' ');
+    let [type, apiToken] = (req.get('Authorization') || '').split(' ');
+    apiToken ??= '';
     if(type === 'Bearer') {
         const user = await User.findOne({
             apiToken
