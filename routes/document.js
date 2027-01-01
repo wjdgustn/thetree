@@ -782,9 +782,10 @@ app.patch('/action/acl/reorder', async (req, res) => {
     try {
         uuids = JSON.parse(req.body.acls);
     }
-    catch (e) {
+    catch (e) {}
+
+    if(!Array.isArray(uuids) || !uuids.length || !uuids.every(a => typeof a === 'string'))
         return res.status(400).send('invalid_uuids');
-    }
 
     const acls = await ACLModel.find({
         uuid: {
