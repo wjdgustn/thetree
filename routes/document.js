@@ -797,6 +797,7 @@ app.patch('/action/acl/reorder', async (req, res) => {
     const sameTypeACLs = await ACLModel.find({
         document: acls[0].document,
         namespace: acls[0].namespace,
+        thread: acls[0].thread,
         type: acls[0].type
     });
 
