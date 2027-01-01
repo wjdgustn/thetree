@@ -12,6 +12,7 @@ const stream = require('stream');
 
 const utils = require('../utils');
 const globalUtils = require('../utils/global');
+const namumarkUtils = require('../utils/namumark/utils');
 const middleware = require('../utils/middleware');
 const {
     HistoryTypes,
@@ -526,7 +527,7 @@ app.post('/Upload', (req, res, next) => {
             if(latestRev?.fileKey === Key) {
                 const doc = utils.dbDocumentToDocument(dupDoc);
                 return res.status(409).send(req.t('routes.special.errors.dup_file', {
-                    link: `<a href="${globalUtils.doc_action_link(doc, 'w')}">${globalUtils.doc_fulltitle(doc)}</a>`
+                    link: `<a href="${globalUtils.doc_action_link(doc, 'w')}">${namumarkUtils.escapeHtml(globalUtils.doc_fulltitle(doc))}</a>`
                 }).replaceAll('\n', '<br>'));
             }
         }
