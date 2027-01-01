@@ -946,7 +946,7 @@ app.post('/admin/thread/:url/:id/:action', middleware.permission('manage_thread'
     res.status(204).end();
 });
 
-app.get('/thread/:url/:id/raw', middleware.referer('/thread'), async (req, res) => {
+app.get('/thread/:url/:id/raw', middleware.internal, async (req, res) => {
     const thread = await Thread.findOne({
         url: req.params.url,
         deleted: false
