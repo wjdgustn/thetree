@@ -2182,10 +2182,25 @@ app.get('/member/notifications/subscribe', middleware.isLogin, async (req, res) 
     return res.json({ applicationServerKey: vapidKeys.value.publicKey });
 });
 
+const SAFE_PUSH_HOSTS = [
+    'fcm.googleapis.com',
+    'jmt17.google.com',
+    'updates.push.services.mozilla.com',
+    '.push.apple.com',
+    '.notify.windows.com'
+];
 app.post('/member/notifications/subscribe', middleware.isLogin, async (req, res) => {
+    let endpointUrl;
+    try {
+        endpointUrl = new URL(req.body.endpoint);
+    } catch(e) {}
+    if (!endpointUrl || !SAFE_PUSH_HOSTS.some(a => endpointUrl.hostname.endsWith(a)))
+        return res.status(400).send('invalid_push_host');
+
+    const expiresAt = new Date(req.body.expirationTime);
     await PushSubscription.create({
         user: req.user.uuid,
-        expiresAt: isNaN(req.body.expirationTime) ? new Date(req.body.expirationTime) : undefined,
+        expiresAt: (req.body.expirationTime != null && !isNaN(expiresAt)) ? expiresAt : null,
         endpoint: req.body.endpoint,
         p256dh: req.body.keys.p256dh,
         auth: req.body.keys.auth
