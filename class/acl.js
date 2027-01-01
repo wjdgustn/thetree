@@ -353,9 +353,19 @@ module.exports = class ACL {
         if(rule.conditionType === ACLConditionTypes.Perm) {
             if(rule.conditionContent === 'any') return { result: true };
 
-            if(data.user && rule.document && rule.conditionContent === 'document_contributor') {
+            if(data.user && rule.conditionContent === 'document_contributor') {
+                let docUuid = rule.document;
+                if(!docUuid && this.document) {
+                    const doc = await models.Document.findOne({
+                        namespace: this.document.namespace,
+                        title: this.document.title
+                    });
+                    if(doc) docUuid = doc.uuid;
+                }
+                if(!docUuid) return { action: ACLActionTypes.Skip };
+
                 const contribution = await models.History.exists({
-                    document: rule.document,
+                    document: docUuid,
                     user: data.user.uuid
                 });
                 if(contribution) return { result: true };
