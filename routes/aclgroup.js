@@ -216,7 +216,11 @@ ${req.t('acl.deny_string.reason')}: {note}
     res.reload();
 });
 
-app.post('/aclgroup/group_remove', async (req, res) => {
+app.post('/aclgroup/group_remove',
+    body('uuid')
+        .isUUID(),
+    middleware.fieldErrors,
+    async (req, res) => {
     const uuid = req.body.uuid;
     const target = await ACLGroup.findOne({ ...aclGroupsQuery(req), uuid });
 
